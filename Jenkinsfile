@@ -35,14 +35,29 @@ pipeline {
         }
 
         stage('Verify Deployment') {
-            steps {
-                sh '''
-                    docker exec employee-api node -e "require('http').get('http://localhost:3000/health', r => { console.log('HTTP Status:', r.statusCode); process.exit(r.statusCode === 200 ? 0 : 1) }).on('error', () => process.exit(1))"
-                '''
-            }
-        }
-    }
+    steps {
+        sh '''
+            for i in $(seq 1 10)
+            do
+                if docker exec employee-api node -e "require('http').get('http://localhost:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+                then
+                    echo "Health Check Passed!"
+                    exit 0
+                fi
 
+                echo "Application is not ready. Retrying... Attempt $i"
+                sleep 2
+            done
+
+            echo "Health Check Failed!"
+            docker logs employee-api
+            exit 1
+        '''
+    }
+}
+    options {
+    skipDefaultCheckout(true)
+}
     post {
         success {
             echo 'Deployment Successful'
