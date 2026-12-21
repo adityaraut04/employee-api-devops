@@ -1,0 +1,8 @@
+{
+  "name": "employee-api",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node app/app.js",
+    "test": "node --test app/app.test.js"
+  }
+}
