@@ -1,9 +1,9 @@
+
 pipeline {
     agent any
 
-    environment {
-        IMAGE_NAME = 'employee-api'
-        CONTAINER_NAME = 'employee-api'
+    options {
+        skipDefaultCheckout(true)
     }
 
     stages {
@@ -35,36 +35,35 @@ pipeline {
         }
 
         stage('Verify Deployment') {
-    steps {
-        sh '''
-            for i in $(seq 1 10)
-            do
-                if docker exec employee-api node -e "require('http').get('http://localhost:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
-                then
-                    echo "Health Check Passed!"
-                    exit 0
-                fi
+            steps {
+                sh '''
+                    for i in $(seq 1 10)
+                    do
+                        if docker exec employee-api node -e "require('http').get('http://localhost:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+                        then
+                            echo "Health Check Passed!"
+                            exit 0
+                        fi
 
-                echo "Application is not ready. Retrying... Attempt $i"
-                sleep 2
-            done
+                        echo "Application is not ready. Retrying... Attempt $i"
+                        sleep 2
+                    done
 
-            echo "Health Check Failed!"
-            docker logs employee-api
-            exit 1
-        '''
+                    echo "Health Check Failed!"
+                    docker logs employee-api
+                    exit 1
+                '''
+            }
+        }
     }
-}
-    options {
-    skipDefaultCheckout(true)
-}
+
     post {
         success {
-            echo 'Deployment Successful'
+            echo 'Deployment Successful!'
         }
 
         failure {
-            echo 'Pipeline Failed'
+            echo 'Pipeline Failed!'
         }
     }
 }
